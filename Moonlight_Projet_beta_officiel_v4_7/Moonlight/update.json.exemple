@@ -1,0 +1,8 @@
+{
+  "version": "2.1",
+  "minVersion": "2.0",
+  "url": "https://github.com/TON-COMPTE/Moonlight/releases/latest",
+  "zip": "https://github.com/TON-COMPTE/Moonlight/releases/download/v2.1/Moonlight-2.1.zip",
+  "sha256": "(empreinte SHA-256 du zip, ajoutee automatiquement par Publier_Mise_a_jour.bat)",
+  "notes": "Correctifs Fabric, gestion des mods."
+}

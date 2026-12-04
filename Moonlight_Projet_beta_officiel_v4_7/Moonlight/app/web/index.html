@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Moonlight</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.5 14.2A8 8 0 1 1 9.8 4.5a6.5 6.5 0 0 0 9.7 9.7z' fill='%23111'/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="/css/style.css">
+<script>
+window.addEventListener('error', function (e) {
+  try {
+    var b = document.getElementById('jserr');
+    if (!b) { b = document.createElement('div'); b.id = 'jserr'; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7f1d1d;color:#fff;font:12px/1.4 Segoe UI,sans-serif;padding:8px 14px;white-space:pre-wrap'; document.body.appendChild(b); }
+    b.textContent = 'Erreur dans l\'interface : ' + (e.message || e) + ' (' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '?') + ')';
+  } catch (x) {}
+});
+</script>
+</head>
+<body>
+<div id="wall" aria-hidden="true"></div>
+<header id="rail">
+  <button class="login" id="login" title="Compte Microsoft avec Minecraft Java acheté"><span class="av">?</span><span>Se connecter</span></button>
+  <div class="brand"><svg viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.5 6.5 0 0 0 9.7 9.7z"/><path d="M3 21h18"/></svg>Moonlight</div>
+  <button class="ri on" data-view="play" title="Jouer" aria-label="Jouer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></button>
+  <button class="ri" data-view="discover" title="Découvrir" aria-label="Découvrir"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button class="ri" data-view="library" title="Bibliothèque" aria-label="Bibliothèque"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+  <button class="ri" data-view="servers" title="Serveurs" aria-label="Serveurs"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/><path d="M8 7.25h.01M8 16.75h.01"/></svg></button>
+  <div class="sep"></div>
+  <div id="insts"></div>
+  <button class="ri" id="add" title="Nouvelle instance" aria-label="Nouvelle instance"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+  <div class="sp"></div>
+  <button class="ri" id="theme" title="Jour / Nuit" aria-label="Changer le thème jour ou nuit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></button>
+  <button class="ri" data-view="settings" title="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+
+<main>
+<section id="play" class="on">
+  <h2 id="play-title">Jouer</h2>
+  <div class="hero"><svg viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.5 6.5 0 0 0 9.7 9.7z"/><path d="M3 21h18"/></svg></div>
+  <div class="row" id="play-ver-row"><select id="ver" aria-label="Version"></select></div>
+  <div class="row"><button class="go" id="play-btn">Lancer Minecraft</button></div><p class="label">Connexion Microsoft requise · Minecraft Java acheté officiellement</p>
+  <div class="msg" id="msg"></div>
+  <div id="play-mods" hidden>
+    <div class="label">Mods de cette instance <span id="pm-count"></span></div>
+    <div id="pm-list" class="modlist"></div>
+    <div class="row" style="margin:10px 0 0">
+      <button class="go sec" id="pm-add">Ajouter des mods (.jar)</button>
+      <button class="go sec" id="pm-find">Chercher des mods</button>
+      <button class="go sec" id="pm-dir">Ouvrir le dossier</button>
+      <input type="file" id="pm-file" accept=".jar" multiple hidden>
+    </div>
+  </div>
+  <div id="bar"><i></i></div>
+</section>
+
+<section id="servers">
+  <h2>Serveurs</h2>
+  <div class="row" id="sv-pickrow" hidden><span class="sv-eula">Serveur :</span><select id="sv-pick" style="min-width:300px" aria-label="Choisir un serveur"></select><button class="go sec" id="sv-new">+ Nouveau serveur</button></div>
+  <div id="sv-list-view">
+    <p class="label" style="margin-top:0">Crée gratuitement un serveur Minecraft sur ton ordinateur (Paper, Fabric ou Vanilla), avec console, fichiers, logs et mods. Les serveurs restent allumés même quand tu fermes Moonlight : rouvre-le pour les retrouver et les arrêter.</p>
+    <div id="sv-list" class="sv-list"></div>
+    <div class="label">Nouveau serveur</div>
+    <div class="tabs" id="sv-mode">
+      <button class="tab on" data-m="plain">Serveur classique</button>
+      <button class="tab" data-m="pack">Depuis un modpack</button>
+    </div>
+    <div class="row">
+      <input id="sv-name" placeholder="Nom du serveur" maxlength="40" style="min-width:200px">
+      <select id="sv-type" aria-label="Type de serveur">
+        <option value="paper">Paper (plugins, rapide)</option>
+        <option value="fabric">Fabric (mods)</option>
+        <option value="vanilla">Vanilla (officiel)</option>
+      </select>
+      <select id="sv-ver" aria-label="Version de Minecraft"></select>
+      <select id="sv-ram" aria-label="Mémoire du serveur"><option value="1">1 Go</option><option value="2" selected>2 Go</option><option value="3">3 Go</option><option value="4">4 Go</option><option value="6">6 Go</option><option value="8">8 Go</option></select>
+      <input id="sv-port" type="number" value="25565" min="1024" max="65535" style="width:110px" aria-label="Port">
+    </div>
+    <div class="row"><label class="sv-eula"><input type="checkbox" id="sv-eula"> J'accepte le CLUF de Minecraft (minecraft.net/eula)</label></div>
+    <div id="sv-packbox" hidden>
+      <p class="label" style="margin-top:0">Choisis un modpack (Modrinth) : Moonlight installe tout seul le bon Minecraft, Fabric et les mods du serveur. Seuls les modpacks <b>Fabric</b> sont gérés pour l'instant. Prévois au moins 4 Go de mémoire.</p>
+      <div class="row"><input id="sv-pq" placeholder="Rechercher un modpack…" style="min-width:260px"><button class="go" id="sv-psearch">Rechercher</button></div>
+      <p class="label" id="sv-pmsg"></p>
+      <div id="sv-presults" class="sv-list"></div>
+    </div>
+    <div class="row"><button class="go" id="sv-create">Créer le serveur</button><span id="sv-msg" class="label" style="margin:0"></span></div>
+    <p class="label">Pour jouer seul ou en réseau local : adresse <b>localhost</b> (ou l'IP de ton PC) et le port choisi. Pour inviter des amis à distance, ouvre le port sur ta box ou utilise un tunnel gratuit comme playit.gg.</p>
+  </div>
+  <div id="sv-detail" hidden>
+    <div class="row">
+      <button class="go sec" id="sv-back">← Mes serveurs</button>
+      <h3 id="sv-title" style="margin:0;flex:1"></h3>
+      <span id="sv-state" class="sv-state"></span>
+    </div>
+    <div class="row">
+      <button class="go" id="sv-start">Démarrer</button>
+      <button class="go sec" id="sv-stop">Arrêter</button>
+      <button class="go sec" id="sv-kill">Forcer l'arrêt</button>
+      <button class="go sec" id="sv-folder">Ouvrir le dossier</button>
+      <button class="go sec" id="sv-del">Supprimer</button>
+    </div>
+    <p class="label" id="sv-addr" style="margin-top:0"></p>
+    <div class="tabs" id="sv-tabs">
+      <button class="tab on" data-st="console">Console</button>
+      <button class="tab" data-st="files">Fichiers</button>
+      <button class="tab" data-st="logs">Logs</button>
+      <button class="tab" data-st="mods">Mods</button>
+      <button class="tab" data-st="net">Connexion</button>
+    </div>
+    <div id="svt-console" class="svt">
+      <pre id="sv-out" class="term" tabindex="0" aria-label="Console du serveur"></pre>
+      <div class="row" style="margin-top:10px"><input id="sv-cmd" placeholder="Commande (ex. say bonjour, op pseudo, whitelist add pseudo)" style="flex:1;min-width:220px" autocomplete="off"><button class="go" id="sv-send">Envoyer</button></div>
+    </div>
+    <div id="svt-files" class="svt" hidden>
+      <div class="row" id="sv-crumbs"></div>
+      <div id="sv-files" class="sv-files"></div>
+      <div id="sv-editor" hidden>
+        <div class="label" id="sv-edname"></div>
+        <textarea id="sv-edtext" class="term ed" spellcheck="false" aria-label="Contenu du fichier"></textarea>
+        <div class="row" style="margin-top:10px"><button class="go" id="sv-edsave">Enregistrer</button><button class="go sec" id="sv-edclose">Fermer</button></div>
+      </div>
+    </div>
+    <div id="svt-logs" class="svt" hidden>
+      <div class="row"><select id="sv-logsel" aria-label="Fichier de log" style="min-width:260px;flex:1"></select><button class="go sec" id="sv-logrefresh">Actualiser</button></div>
+      <pre id="sv-logout" class="term" tabindex="0" aria-label="Contenu du log"></pre>
+    </div>
+    <div id="svt-net" class="svt" hidden>
+      <p class="label" style="margin-top:0">Adresses pour rejoindre ce serveur dans Minecraft (Multijoueur, Ajouter un serveur). Clique sur Copier.</p>
+      <div id="sv-netbox" class="sv-files"></div>
+      <p class="label">Pour jouer avec des amis qui ne sont pas chez toi : ouvre le port TCP du serveur sur ta box (redirection de port) et autorise Java dans le pare-feu Windows, ou utilise un tunnel gratuit comme playit.gg qui te donne une adresse sans rien ouvrir. Ne partage ton IP publique qu'avec des personnes de confiance.</p>
+    </div>
+    <div id="svt-mods" class="svt" hidden>
+      <p class="label" id="sv-modnote" style="margin-top:0"></p>
+      <div id="sv-modlist" class="sv-files"></div>
+      <div class="row" style="margin-top:10px" id="sv-modbtns"><button class="go sec" id="sv-modadd">Ajouter des fichiers (.jar)</button><input type="file" id="sv-modfile" accept=".jar" multiple hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="discover">
+  <h2>Découvrir</h2>
+  <div class="tabs">
+    <button class="tab on" data-t="modpack">Modpacks</button>
+    <button class="tab" data-t="mod">Mods</button>
+    <button class="tab" data-t="resourcepack">Packs de ressources</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-p="modrinth">Modrinth</button>
+    <button class="tab" data-p="curseforge">CurseForge</button>
+  </div>
+  <div class="row">
+    <input id="q" placeholder="Rechercher" style="flex:1;min-width:200px">
+    <select id="pv" aria-label="Version du jeu"><option value="">Toutes les versions</option></select>
+    <select id="ld" aria-label="Loader">
+      <option value="">Tous les loaders</option><option>fabric</option><option>forge</option><option>neoforge</option><option>quilt</option>
+    </select>
+    <button class="go" id="search">Rechercher</button>
+  </div>
+  <div class="label">Catégories</div>
+  <div class="chips" id="cats"></div>
+  <div id="res-block"><div class="label">Résolutions</div><div class="chips" id="res"></div></div>
+  <div id="pmsg" class="label"></div>
+  <div class="grid" id="results"></div>
+</section>
+
+<section id="library">
+  <h2>Bibliothèque</h2>
+  <div class="row">
+    <input id="iq" placeholder="Rechercher une instance" style="flex:1;min-width:200px">
+    <button class="go" id="add2">Nouvelle instance</button>
+  </div>
+  <div class="grid" id="ilist"></div>
+</section>
+
+<section id="settings">
+  <h2>Réglages</h2>
+  <div class="row"><label>RAM (Go) <input id="ram" type="number" min="1" max="32" value="4" style="width:70px"></label></div>
+  <div class="label">Thème</div>
+  <div class="chips" id="themes" style="margin-bottom:18px"><button class="chip" data-th="light">Jour</button><button class="chip" data-th="dark">Nuit</button></div>
+  <div class="label">Fond d'écran</div>
+  <div class="row" style="margin-bottom:8px"><label class="go sec" id="wallimport" for="wallfile" tabindex="0" role="button">Importer des images…</label><button class="go sec" id="wallrm" style="display:none">Aucun fond</button>
+    <input type="file" id="wallfile" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"></div>
+  <div class="label" style="margin-top:6px">Ma bibliothèque</div>
+  <p class="label" id="wallempty" style="margin:0 0 8px">Aucune image importée pour le moment.</p>
+  <div id="wallmine" class="wps" style="margin-bottom:10px"></div>
+  <div class="label" style="margin-top:6px">Suggestions</div>
+  <div id="wallpresets" class="wps"></div>
+  <div class="row" style="margin:12px 0 18px"><label>Voile (lisibilité) <input id="wallveil" type="range" min="0" max="90" value="45" style="vertical-align:middle;width:180px"></label></div>
+  <div class="label">Mises à jour de Moonlight</div>
+  <div class="row"><span id="verinfo" style="color:var(--dim)"></span><button class="go sec" id="chkupd">Vérifier les mises à jour</button></div>
+  <div class="row"><input id="updurl" placeholder="Adresse de update.json (https://…)" style="min-width:340px;flex:1"><button class="go sec" id="updsave">Enregistrer</button></div>
+  <div class="label">Clé API CurseForge (facultatif, pour l'onglet CurseForge)</div>
+  <div class="row"><input id="cfkey" placeholder="Colle ta clé ici" style="min-width:300px"><button class="go sec" id="cfsave">Enregistrer</button></div>
+</section>
+</main>
+
+<div id="upd" hidden><div class="updbox"><strong id="upd-t"></strong><span id="upd-n"></span>
+  <span class="updbtns"><button class="go" id="upd-install" style="display:none">Télécharger et redémarrer</button><button class="go" id="upd-go">Télécharger la mise à jour</button><button class="go sec" id="upd-later">Plus tard</button></span></div></div>
+<div id="toast" role="status"></div>
+
+<dialog id="edlg">
+  <h2>Modifier l'instance</h2>
+  <label for="en">Nom</label><input id="en">
+  <div class="row2"><div><label for="ev">Version</label><select id="ev"></select></div>
+  <div><label for="el">Loader</label><select id="el"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select></div></div>
+  <p class="hint">Changer la version ou le loader peut rendre des mods incompatibles.</p>
+  <div class="label">Mods</div>
+  <div id="modlist" class="modlist"></div>
+  <div class="row" style="margin:10px 0 0">
+    <button class="go sec" id="mod-add">Ajouter des mods (.jar)</button>
+    <button class="go sec" id="mod-find">Chercher des mods</button>
+    <button class="go sec" id="mod-dir">Ouvrir le dossier</button>
+    <input type="file" id="mod-file" accept=".jar" multiple hidden>
+  </div>
+  <div class="row" style="margin:18px 0 0;justify-content:flex-end">
+    <button class="go sec" id="ec">Fermer</button><button class="go" id="eok">Enregistrer</button>
+  </div>
+</dialog>
+
+<dialog id="dlg">
+  <h2>Nouvelle instance</h2>
+  <label for="dn">Nom</label><input id="dn" placeholder="Mon monde">
+  <label for="dv">Version</label><select id="dv"></select>
+  <label for="dl">Loader</label>
+  <select id="dl"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select>
+  <div class="row" style="margin:18px 0 0;justify-content:flex-end">
+    <button class="go sec" id="dc">Annuler</button><button class="go" id="dok">Créer</button>
+  </div>
+</dialog>
+
+<dialog id="codedlg">
+  <h2>Connexion Microsoft</h2>
+  <p class="label" style="margin-top:0">Une page Microsoft s'ouvre dans ton navigateur. Saisis ce code dessus (il est déjà copié) :</p>
+  <div id="codeval" style="font:700 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.18em;text-align:center;margin:14px 0"></div>
+  <div class="row" style="margin:6px 0 0;justify-content:center">
+    <button class="go sec" id="codecopy">Copier le code</button><button class="go" id="codeopen">Ouvrir la page</button>
+  </div>
+  <p class="label" style="text-align:center">En attente de ta validation…</p>
+  <div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="go sec" id="codeclose">Masquer</button></div>
+</dialog>
+
+<div id="welcome">
+  <svg viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.5 6.5 0 0 0 9.7 9.7z"/><path d="M3 21h18"/></svg>
+  <h1>Bienvenue sur Moonlight</h1>
+  <p>Configurons votre espace Minecraft.</p>
+  <button class="go" id="start">Commencer</button>
+</div>
+
+<script src="/js/bridge.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/instances.js"></script>
+<script src="/js/editor.js"></script>
+<script src="/js/play.js"></script>
+<script src="/js/discover.js"></script>
+<script src="/js/theme.js"></script>
+<script src="/js/wallpaper.js"></script>
+<script src="/js/servers.js"></script>
+<script src="/js/update.js"></script>
+<script src="/js/boot.js"></script>
+</body>
+</html>
