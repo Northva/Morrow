@@ -1,6 +1,6 @@
 {
-  "version": "4.4",
+  "version": "4.5",
   "minVersion": "0.0",
   "url": "https://github.com/Northva/Morrow",
-  "notes": "Correction de la mise à jour automatique."
+  "notes": "Création de serveurs depuis un modpack."
 }
