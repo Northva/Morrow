@@ -1,6 +1,6 @@
 {
-  "version": "4.5",
+  "version": "4.7",
   "minVersion": "0.0",
   "url": "https://github.com/Northva/Morrow",
-  "notes": "Création de serveurs depuis un modpack."
+  "notes": "Bibliothèque de fonds d’écran, import réparé, lancement en administrateur."
 }
